@@ -25,7 +25,7 @@ class StoreProductImageRequest extends FormRequest
     {
         return [
             'images'      => 'required|array',
-            'images.*'    => 'required|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
+            'images.*'    => 'required|image|mimes:jpeg,png,jpg,gif,svg,webp|max:2048',
             'positions'   => "required_with:images|array|size:" . count($this->images),
             'positions.*' => ['required', new Enum(ProductImagePositionEnum::class)],
             'include'     => $this->includeRule(ProductImageRelationEnum::values()),

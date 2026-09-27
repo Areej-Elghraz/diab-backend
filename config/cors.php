@@ -29,7 +29,8 @@ return [
         'http://127.0.0.1:3000',
         'ayadiab-431.github.io',
         'https://ayadiab-431.github.io',
-        env('FRONTEND_URL', 'http://localhost:3000'),
+        env('FRONTEND_URL', 'https://diabfurniture.com'),
+        env('ADMIN_URL', 'https://portal7.diabfurniture.com'),
     ],
 
     'allowed_origins_patterns' => [],

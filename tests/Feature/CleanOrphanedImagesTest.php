@@ -27,13 +27,19 @@ class CleanOrphanedImagesTest extends TestCase
             'image' => $validImagePath, // Using raw path
         ]);
 
-        // Create an orphaned image file that is NOT in the database
-        $orphanedImagePath = 'product_images/orphaned_image.jpg';
-        Storage::disk('public')->put($orphanedImagePath, 'orphaned image content');
+        // Create an orphaned image file that is OLDER than 24 hours
+        $oldOrphanedImagePath = 'product_images/old_orphaned_image.jpg';
+        Storage::disk('public')->put($oldOrphanedImagePath, 'old orphaned image content');
+        touch(Storage::disk('public')->path($oldOrphanedImagePath), now()->subHours(25)->timestamp);
 
-        // Assert both files exist before running the command
+        // Create an orphaned image file that is NEWER than 24 hours (e.g. currently uploading)
+        $newOrphanedImagePath = 'product_images/new_orphaned_image.jpg';
+        Storage::disk('public')->put($newOrphanedImagePath, 'new orphaned image content');
+
+        // Assert all files exist before running the command
         Storage::disk('public')->assertExists($validImagePath);
-        Storage::disk('public')->assertExists($orphanedImagePath);
+        Storage::disk('public')->assertExists($oldOrphanedImagePath);
+        Storage::disk('public')->assertExists($newOrphanedImagePath);
 
         // Run the console command
         $this->artisan('app:clean-orphaned-images')
@@ -41,8 +47,11 @@ class CleanOrphanedImagesTest extends TestCase
             ->expectsOutput('Successfully deleted 1 orphaned images.')
             ->assertExitCode(0);
 
-        // Assert the orphaned image is deleted
-        Storage::disk('public')->assertMissing($orphanedImagePath);
+        // Assert the OLD orphaned image is deleted
+        Storage::disk('public')->assertMissing($oldOrphanedImagePath);
+
+        // Assert the NEW orphaned image is kept
+        Storage::disk('public')->assertExists($newOrphanedImagePath);
 
         // Assert the valid image is kept
         Storage::disk('public')->assertExists($validImagePath);

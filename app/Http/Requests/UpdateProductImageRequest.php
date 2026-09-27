@@ -24,7 +24,7 @@ class UpdateProductImageRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'image'    => 'sometimes|nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
+            'image'    => 'sometimes|nullable|image|mimes:jpeg,png,jpg,gif,svg,webp|max:2048',
             'position' => ['sometimes', 'required_with:image', new Enum(ProductImagePositionEnum::class)],
             'include'  => $this->includeRule(ProductImageRelationEnum::values()),
         ];

@@ -29,7 +29,7 @@ class StoreProductRequest extends FormRequest
             'price'       => 'required|numeric|min:0',
             'category_id' => 'required|integer|exists:categories,id',
             'images'      => 'required|array|min:2',
-            'images.*'    => 'required|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
+            'images.*'    => 'required|image|mimes:jpeg,png,jpg,gif,svg,webp|max:2048',
             'positions'   => 'required|array|size:' . count($this->images),
             'positions.*' => ['required', new Enum(ProductImagePositionEnum::class)],
             'include'     => $this->includeRule(ProductRelationEnum::values()),

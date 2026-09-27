@@ -29,14 +29,22 @@ class CleanOrphanedImages extends Command
         // 3. Find files on disk that are NOT in the database
         $orphanedFiles = array_diff($filesOnDisk, $filesInDb);
 
-        if (empty($orphanedFiles)) {
+        // 4. Only keep files older than 24 hours to prevent deleting files currently being uploaded
+        $cutoff = now()->subHours(24)->timestamp;
+
+        $oldOrphanedFiles = array_filter(
+            $orphanedFiles,
+            fn ($file) => $disk->lastModified($file) <= $cutoff
+        );
+
+        if (empty($oldOrphanedFiles)) {
             $this->info('No orphaned images found.');
             return;
         }
 
-        // 4. Delete the orphaned files
-        $disk->delete($orphanedFiles);
+        // 5. Delete the orphaned files
+        $disk->delete($oldOrphanedFiles);
 
-        $this->info('Successfully deleted ' . count($orphanedFiles) . ' orphaned images.');
+        $this->info('Successfully deleted ' . count($oldOrphanedFiles) . ' orphaned images.');
     }
 }
